@@ -6,7 +6,7 @@
   <title>طباعة الحروف — طابعة حرارية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,6 +28,9 @@
         <div class="chips" id="alpha-chips">
           <button type="button" class="chip active" data-alpha="ar">عربية أ ب ت</button>
           <button type="button" class="chip" data-alpha="en">English A B C</button>
+          <button type="button" class="chip" data-alpha="ru">Русский А Б В</button>
+          <button type="button" class="chip" data-alpha="num-ar">أرقام عربية ١–٢٠</button>
+          <button type="button" class="chip" data-alpha="num-en">Numbers 1–20</button>
         </div>
         <div class="chips hidden" id="case-row" style="margin-top:.55rem">
           <span class="tiny" style="align-self:center">الإنجليزية:</span>
@@ -43,8 +46,8 @@
       <div class="card">
         <h2>ماذا نطبع؟</h2>
         <div class="chips" id="what-chips">
-          <button type="button" class="chip active" data-what="one">الحرف المختار فقط</button>
-          <button type="button" class="chip" data-what="all">كل الحروف حرفاً حرفاً</button>
+          <button type="button" class="chip active" id="btn-print-one" data-what="one">الحرف المختار فقط</button>
+          <button type="button" class="chip" id="btn-print-all" data-what="all">كل الحروف حرفاً حرفاً</button>
         </div>
       </div>
 

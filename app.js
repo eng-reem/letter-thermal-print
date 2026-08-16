@@ -35,6 +35,65 @@ const ARABIC = [
 const ENGLISH_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((ch) => ({ ch, name: ch }));
 const ENGLISH_LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('').map((ch) => ({ ch, name: ch }));
 
+const RUSSIAN = [
+  { ch: 'А', name: 'а' },
+  { ch: 'Б', name: 'бэ' },
+  { ch: 'В', name: 'вэ' },
+  { ch: 'Г', name: 'гэ' },
+  { ch: 'Д', name: 'дэ' },
+  { ch: 'Е', name: 'е' },
+  { ch: 'Ё', name: 'ё' },
+  { ch: 'Ж', name: 'жэ' },
+  { ch: 'З', name: 'зэ' },
+  { ch: 'И', name: 'и' },
+  { ch: 'Й', name: 'и краткое' },
+  { ch: 'К', name: 'ка' },
+  { ch: 'Л', name: 'эль' },
+  { ch: 'М', name: 'эм' },
+  { ch: 'Н', name: 'эн' },
+  { ch: 'О', name: 'о' },
+  { ch: 'П', name: 'пэ' },
+  { ch: 'Р', name: 'эр' },
+  { ch: 'С', name: 'эс' },
+  { ch: 'Т', name: 'тэ' },
+  { ch: 'У', name: 'у' },
+  { ch: 'Ф', name: 'эф' },
+  { ch: 'Х', name: 'ха' },
+  { ch: 'Ц', name: 'цэ' },
+  { ch: 'Ч', name: 'че' },
+  { ch: 'Ш', name: 'ша' },
+  { ch: 'Щ', name: 'ща' },
+  { ch: 'Ъ', name: 'твёрдый знак' },
+  { ch: 'Ы', name: 'ы' },
+  { ch: 'Ь', name: 'мягкий знак' },
+  { ch: 'Э', name: 'э' },
+  { ch: 'Ю', name: 'ю' },
+  { ch: 'Я', name: 'я' }
+];
+
+const AR_DIGIT = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const AR_NUM_NAMES = [
+  'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة',
+  'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر',
+  'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر', 'عشرون'
+];
+const EN_NUM_NAMES = [
+  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen',
+  'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'
+];
+
+function toArabicDigits(n) {
+  return String(n).replace(/[0-9]/g, (d) => AR_DIGIT[d]);
+}
+
+const NUMBERS_AR = [];
+const NUMBERS_EN = [];
+for (let n = 1; n <= 20; n++) {
+  NUMBERS_AR.push({ ch: toArabicDigits(n), name: AR_NUM_NAMES[n - 1] });
+  NUMBERS_EN.push({ ch: String(n), name: EN_NUM_NAMES[n - 1] });
+}
+
 const state = {
   alphabet: 'ar',
   englishCase: 'upper',
@@ -55,7 +114,14 @@ const $ = (id) => document.getElementById(id);
 
 function letters() {
   if (state.alphabet === 'ar') return ARABIC;
+  if (state.alphabet === 'ru') return RUSSIAN;
+  if (state.alphabet === 'num-ar') return NUMBERS_AR;
+  if (state.alphabet === 'num-en') return NUMBERS_EN;
   return state.englishCase === 'lower' ? ENGLISH_LOWER : ENGLISH_UPPER;
+}
+
+function usesArabicFont() {
+  return state.alphabet === 'ar' || state.alphabet === 'num-ar';
 }
 
 function currentSet() {
@@ -69,7 +135,23 @@ function arabicFont() {
 }
 
 function latinFont() {
-  return '"Segoe UI", Arial, sans-serif';
+  return '"Noto Sans", "Segoe UI", Arial, sans-serif';
+}
+
+function currentFont() {
+  return usesArabicFont() ? arabicFont() : latinFont();
+}
+
+function fittedSize(ctx, ch, fontFamily) {
+  let size = state.size;
+  ctx.font = 'bold ' + size + 'px ' + fontFamily;
+  let b = glyphBounds(ctx, ch);
+  const maxW = PAPER_WIDTH - Math.max(12, state.margin * 2) - 8;
+  if (b.w > maxW && b.w > 0) {
+    size = Math.max(80, Math.floor(size * maxW / b.w));
+    ctx.font = 'bold ' + size + 'px ' + fontFamily;
+  }
+  return size;
 }
 
 function drawBox(ctx, x, y, w, h, style) {
@@ -90,11 +172,11 @@ function glyphBounds(ctx, ch) {
   return { left, right, top, bot, h: top + bot, w: left + right };
 }
 
-function paintGlyph(ctx, ch, x, y) {
+function paintGlyph(ctx, ch, x, y, size) {
   if (state.style === 'fill') {
     ctx.fillText(ch, x, y);
   } else {
-    ctx.lineWidth = Math.max(5, Math.round(state.size / 22));
+    ctx.lineWidth = Math.max(5, Math.round(size / 22));
     ctx.lineJoin = 'round';
     ctx.miterLimit = 2;
     ctx.strokeText(ch, x, y);
@@ -111,13 +193,14 @@ function drawLetter(ctx, item, y, cellH, fontFamily) {
   ctx.strokeStyle = '#000';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = 'bold ' + state.size + 'px ' + fontFamily;
+  const size = fittedSize(ctx, item.ch, fontFamily);
+  ctx.font = 'bold ' + size + 'px ' + fontFamily;
   const b = glyphBounds(ctx, item.ch);
-  const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(state.size / 22));
+  const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(size / 22));
   const cx = PAPER_WIDTH / 2;
   const glyphTop = y + state.margin + stroke / 2;
   const baseline = glyphTop + b.top;
-  paintGlyph(ctx, item.ch, cx, baseline);
+  paintGlyph(ctx, item.ch, cx, baseline, size);
   ctx.restore();
 
   if (state.showName) {
@@ -125,22 +208,23 @@ function drawLetter(ctx, item, y, cellH, fontFamily) {
     ctx.fillStyle = '#000';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '22px ' + fontFamily;
+    const nameSize = item.name.length > 8 ? 18 : 22;
+    ctx.font = nameSize + 'px ' + fontFamily;
     ctx.fillText(item.name, PAPER_WIDTH / 2, y + cellH - Math.max(12, state.margin + 8));
     ctx.restore();
   }
 }
 
 function cellHeightFor(ctx, item, fontFamily) {
-  ctx.font = 'bold ' + state.size + 'px ' + fontFamily;
+  const size = fittedSize(ctx, item.ch, fontFamily);
   const b = glyphBounds(ctx, item.ch);
-  const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(state.size / 22));
+  const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(size / 22));
   return Math.ceil(b.h + stroke + state.margin * 2 + (state.showName ? 28 : 0));
 }
 
 function render() {
   const items = currentSet();
-  const fontFamily = state.alphabet === 'ar' ? arabicFont() : latinFont();
+  const fontFamily = currentFont();
   const canvas = $('preview');
   const measure = canvas.getContext('2d');
   const cells = items.map((item) => cellHeightFor(measure, item, fontFamily));
@@ -172,7 +256,7 @@ function fillLetterGrid() {
   letters().forEach((item, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'letter-btn' + (state.alphabet === 'en' ? ' en' : '');
+    btn.className = 'letter-btn' + (usesArabicFont() ? '' : ' en');
     btn.textContent = item.ch;
     if (i === state.selected) btn.classList.add('active');
     btn.addEventListener('click', () => {
@@ -304,6 +388,8 @@ function init() {
     state.alphabet = v;
     state.selected = 0;
     $('case-row').classList.toggle('hidden', v !== 'en');
+    $('btn-print-one').textContent = v.indexOf('num') === 0 ? 'الرقم المختار فقط' : 'الحرف المختار فقط';
+    $('btn-print-all').textContent = v.indexOf('num') === 0 ? 'كل الأرقام بالترتيب' : 'كل الحروف حرفاً حرفاً';
   });
   chipGroup('case-chips', 'case', (v) => {
     state.englishCase = v;
