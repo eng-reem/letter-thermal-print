@@ -172,6 +172,16 @@ function glyphBounds(ctx, ch) {
   return { left, right, top, bot, h: top + bot, w: left + right };
 }
 
+function needsHighTop(ch) {
+  if (state.alphabet === 'ar') return ch === 'أ' || ch === 'ا' || ch === 'إ' || ch === 'آ';
+  return true;
+}
+
+function extraTopPad(ch, size) {
+  if (!needsHighTop(ch)) return 0;
+  return Math.max(20, Math.round(size * 0.18));
+}
+
 function paintGlyph(ctx, ch, x, y, size) {
   if (state.style === 'fill') {
     ctx.fillText(ch, x, y);
@@ -197,8 +207,9 @@ function drawLetter(ctx, item, y, cellH, fontFamily) {
   ctx.font = 'bold ' + size + 'px ' + fontFamily;
   const b = glyphBounds(ctx, item.ch);
   const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(size / 22));
+  const topExtra = extraTopPad(item.ch, size);
   const cx = PAPER_WIDTH / 2;
-  const glyphTop = y + state.margin + stroke / 2;
+  const glyphTop = y + state.margin + topExtra + stroke / 2;
   const baseline = glyphTop + b.top;
   paintGlyph(ctx, item.ch, cx, baseline, size);
   ctx.restore();
@@ -219,7 +230,7 @@ function cellHeightFor(ctx, item, fontFamily) {
   const size = fittedSize(ctx, item.ch, fontFamily);
   const b = glyphBounds(ctx, item.ch);
   const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(size / 22));
-  return Math.ceil(b.h + stroke + state.margin * 2 + (state.showName ? 28 : 0));
+  return Math.ceil(b.h + stroke + state.margin * 2 + extraTopPad(item.ch, size) + (state.showName ? 28 : 0));
 }
 
 function render() {
