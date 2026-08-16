@@ -198,6 +198,21 @@ body[dir="rtl"] { text-align: right; }
   image-rendering: pixelated;
 }
 
+.plain-link {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid var(--ink);
+}
+.plain-link:hover { color: var(--accent-2); }
+
+.help-list {
+  margin: 0;
+  padding-inline-start: 1.3rem;
+  line-height: 1.7;
+}
+.help-list li { margin-bottom: .45rem; }
+
 .hidden { display: none !important; }
 
 .browser-warning {
