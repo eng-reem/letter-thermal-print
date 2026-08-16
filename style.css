@@ -1,0 +1,211 @@
+:root {
+  --bg: #f4efe4;
+  --ink: #1f1a17;
+  --paper: #fffdf8;
+  --accent: #c45c26;
+  --accent-2: #2b6b5a;
+  --line: #1f1a17;
+  --muted: #6b6258;
+  --round: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+body[dir="rtl"] { text-align: right; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: .75rem 1.1rem;
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.printer-box {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: .3rem .4rem .3rem .8rem;
+  background: #fff;
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: #e25b5b;
+}
+.dot.on { background: #3cb371; }
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  justify-content: center;
+  max-width: 1100px;
+  margin: 1.2rem auto 2.5rem;
+  padding: 0 1rem;
+}
+
+.controls {
+  flex: 1 1 340px;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+
+.paper-side {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+}
+
+.card {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--round);
+  padding: .85rem 1rem 1rem;
+  box-shadow: 5px 5px 0 rgba(31, 26, 23, .12);
+}
+
+.card h2 {
+  margin: 0 0 .7rem;
+  font-size: 1.05rem;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+
+.chip, .small, .big {
+  font: inherit;
+  cursor: pointer;
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+}
+
+.chip {
+  background: #fff;
+  border-radius: 999px;
+  padding: .4rem .75rem;
+}
+.chip.active { background: #f3c15b; }
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: .4rem;
+}
+
+.letter-btn {
+  font: inherit;
+  font-size: 1.45rem;
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+.letter-btn.active { background: #2b6b5a; color: #fff; }
+.letter-btn.en { font-family: "Segoe UI", Arial, sans-serif; font-weight: 700; }
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: .55rem;
+}
+.field input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+.hint, .paper-note, .tiny {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.big-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.big {
+  flex: 1 1 140px;
+  font-size: 1.15rem;
+  padding: .75rem .8rem;
+  border-radius: var(--round);
+  background: #f3c15b;
+}
+.big.print { background: #7dce9a; }
+.big.stop { background: #f0a3a3; }
+.big[disabled] { opacity: .5; cursor: progress; }
+
+.small {
+  background: #fff;
+  border-radius: 12px;
+  padding: .35rem .7rem;
+}
+
+.status {
+  margin: 0;
+  padding: .55rem .8rem;
+  border: 2px dashed var(--ink);
+  border-radius: 14px;
+  text-align: center;
+  background: #fff;
+}
+.status.busy { background: #f3c15b; }
+.status.good { background: #7dce9a; }
+.status.bad { background: #f0a3a3; }
+
+.progress {
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+.progress-bar { height: 100%; width: 0; background: var(--accent-2); }
+
+.paper {
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(31, 26, 23, .2);
+  max-height: 78vh;
+  overflow: auto;
+}
+
+#preview {
+  display: block;
+  width: 384px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.hidden { display: none !important; }
+
+.browser-warning {
+  margin: .8rem 1rem 0;
+  padding: .7rem .9rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--round);
+  background: #f3c15b;
+}
+
+.grown-ups summary { cursor: pointer; color: var(--muted); }

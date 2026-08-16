@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طباعة الحروف — طابعة حرارية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>طباعة الحروف حرفاً حرفاً</h1>
+    <div class="printer-box">
+      <span class="dot" id="printer-dot"></span>
+      <span id="device-name">غير متصلة</span>
+      <button type="button" class="small" id="btn-connect">اتصال</button>
+    </div>
+  </header>
+
+  <p id="browser-warning" class="browser-warning hidden"></p>
+
+  <main class="layout">
+    <section class="controls">
+      <div class="card">
+        <h2>الأبجدية</h2>
+        <div class="chips" id="alpha-chips">
+          <button type="button" class="chip active" data-alpha="ar">عربية أ ب ت</button>
+          <button type="button" class="chip" data-alpha="en">English A B C</button>
+        </div>
+        <div class="chips hidden" id="case-row" style="margin-top:.55rem">
+          <span class="tiny" style="align-self:center">الإنجليزية:</span>
+          <span class="chips" id="case-chips">
+            <button type="button" class="chip active" data-case="upper">A B C</button>
+            <button type="button" class="chip" data-case="lower">a b c</button>
+          </span>
+        </div>
+        <p class="hint">اضغط حرفاً لاختياره. الطباعة ترسل صورة بالأبيض والأسود عبر بلوتوث المتصفح — بدون سيرفر.</p>
+        <div class="letters" id="letter-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>ماذا نطبع؟</h2>
+        <div class="chips" id="what-chips">
+          <button type="button" class="chip active" data-what="one">الحرف المختار فقط</button>
+          <button type="button" class="chip" data-what="all">كل الحروف حرفاً حرفاً</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>شكل الحرف</h2>
+        <div class="chips" id="style-chips">
+          <button type="button" class="chip" data-style="fill">ممتلئ</button>
+          <button type="button" class="chip active" data-style="outline">حدود للتلوين / التتبع</button>
+        </div>
+        <div class="chips" id="box-chips" style="margin-top:.55rem">
+          <button type="button" class="chip active" data-box="dashed">مربع متقطع</button>
+          <button type="button" class="chip" data-box="solid">مربع متصل</button>
+          <button type="button" class="chip" data-box="none">بدون مربع</button>
+        </div>
+        <label class="field">
+          <input type="checkbox" id="show-name" checked>
+          إظهار اسم الحرف تحت الرسم
+        </label>
+        <label class="field slider">
+          الحجم
+          <input type="range" id="size" min="90" max="280" value="220">
+          <output id="size-out">220</output>
+        </label>
+      </div>
+
+      <div class="big-buttons">
+        <button type="button" class="big print" id="btn-print">طباعة</button>
+        <button type="button" class="big stop hidden" id="btn-stop">إيقاف</button>
+      </div>
+      <p class="status" id="status">جاهز.</p>
+      <div class="progress hidden" id="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+      <details class="card grown-ups">
+        <summary>إعدادات الطابعة</summary>
+        <button type="button" class="small" id="btn-connect-any">إظهار كل أجهزة البلوتوث</button>
+        <button type="button" class="small" id="btn-save">حفظ PNG</button>
+        <label class="field slider">القتامة <input type="range" id="energy" min="1" max="255" value="96"><output id="energy-out">96</output></label>
+        <label class="field slider">الجودة / السرعة <input type="range" id="quality" min="1" max="90" value="36"><output id="quality-out">36</output></label>
+        <label class="field"><input type="checkbox" id="dry-run"> تجربة بدون حبر (تسحب الورق فقط)</label>
+      </details>
+    </section>
+
+    <aside class="paper-side">
+      <div class="paper"><canvas id="preview" width="384" height="400"></canvas></div>
+      <p class="paper-note">عرض الورق 384 بكسل ≈ 5.7 سم</p>
+    </aside>
+  </main>
+
+  <script src="mono.js"></script>
+  <script src="printer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
