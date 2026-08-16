@@ -43,6 +43,7 @@ const state = {
   box: 'dashed',
   showName: true,
   size: 300,
+  margin: 4,
   selected: 0
 };
 
@@ -101,8 +102,7 @@ function paintGlyph(ctx, ch, x, y) {
 }
 
 function drawLetter(ctx, item, y, cellH, fontFamily) {
-  const edge = 4;
-  const nameH = state.showName ? 32 : 0;
+  const edge = Math.max(2, state.margin);
   const boxW = PAPER_WIDTH - edge * 2;
   drawBox(ctx, edge, y, boxW, cellH, state.box);
 
@@ -115,7 +115,7 @@ function drawLetter(ctx, item, y, cellH, fontFamily) {
   const b = glyphBounds(ctx, item.ch);
   const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(state.size / 22));
   const cx = PAPER_WIDTH / 2;
-  const glyphTop = y + 4 + stroke / 2;
+  const glyphTop = y + state.margin + stroke / 2;
   const baseline = glyphTop + b.top;
   paintGlyph(ctx, item.ch, cx, baseline);
   ctx.restore();
@@ -126,7 +126,7 @@ function drawLetter(ctx, item, y, cellH, fontFamily) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '22px ' + fontFamily;
-    ctx.fillText(item.name, PAPER_WIDTH / 2, y + cellH - 16);
+    ctx.fillText(item.name, PAPER_WIDTH / 2, y + cellH - Math.max(12, state.margin + 8));
     ctx.restore();
   }
 }
@@ -135,7 +135,7 @@ function cellHeightFor(ctx, item, fontFamily) {
   ctx.font = 'bold ' + state.size + 'px ' + fontFamily;
   const b = glyphBounds(ctx, item.ch);
   const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(state.size / 22));
-  return Math.ceil(b.h + stroke + (state.showName ? 36 : 10));
+  return Math.ceil(b.h + stroke + state.margin * 2 + (state.showName ? 28 : 0));
 }
 
 function render() {
@@ -144,8 +144,8 @@ function render() {
   const canvas = $('preview');
   const measure = canvas.getContext('2d');
   const cells = items.map((item) => cellHeightFor(measure, item, fontFamily));
-  const gap = 6;
-  const topPad = 4;
+  const gap = state.margin;
+  const topPad = state.margin;
   const height = Math.max(48, topPad + cells.reduce((sum, h) => sum + h + gap, 0));
   canvas.width = PAPER_WIDTH;
   canvas.height = height;
@@ -319,6 +319,11 @@ function init() {
   $('size').addEventListener('input', (e) => {
     state.size = parseInt(e.target.value, 10);
     $('size-out').textContent = state.size;
+    render();
+  });
+  $('margin').addEventListener('input', (e) => {
+    state.margin = parseInt(e.target.value, 10);
+    $('margin-out').textContent = state.margin;
     render();
   });
   $('btn-print').addEventListener('click', doPrint);
