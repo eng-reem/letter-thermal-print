@@ -100,7 +100,7 @@ const state = {
   printWhat: 'one',
   style: 'outline',
   box: 'dashed',
-  showName: true,
+  showName: false,
   size: 300,
   margin: 4,
   selected: 0
