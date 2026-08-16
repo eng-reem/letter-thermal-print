@@ -42,7 +42,7 @@ const state = {
   style: 'outline',
   box: 'dashed',
   showName: true,
-  size: 220,
+  size: 300,
   selected: 0
 };
 
@@ -80,28 +80,44 @@ function drawBox(ctx, x, y, w, h, style) {
   ctx.restore();
 }
 
-function drawLetter(ctx, item, y, cellH) {
-  const pad = 18;
-  const boxW = PAPER_WIDTH - pad * 2;
-  const nameH = state.showName ? 48 : 0;
-  drawBox(ctx, pad, y, boxW, cellH, state.box);
+function glyphBounds(ctx, ch) {
+  const m = ctx.measureText(ch);
+  const left = m.actualBoundingBoxLeft || m.width / 2;
+  const right = m.actualBoundingBoxRight || m.width / 2;
+  const top = m.actualBoundingBoxAscent || state.size * 0.85;
+  const bot = m.actualBoundingBoxDescent || state.size * 0.2;
+  return { left, right, top, bot, h: top + bot, w: left + right };
+}
 
-  const letterY = y + (cellH - nameH) / 2 + state.size * 0.35;
+function paintGlyph(ctx, ch, x, y) {
+  if (state.style === 'fill') {
+    ctx.fillText(ch, x, y);
+  } else {
+    ctx.lineWidth = Math.max(5, Math.round(state.size / 22));
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    ctx.strokeText(ch, x, y);
+  }
+}
+
+function drawLetter(ctx, item, y, cellH, fontFamily) {
+  const edge = 4;
+  const nameH = state.showName ? 32 : 0;
+  const boxW = PAPER_WIDTH - edge * 2;
+  drawBox(ctx, edge, y, boxW, cellH, state.box);
+
   ctx.save();
   ctx.fillStyle = '#000';
   ctx.strokeStyle = '#000';
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = 'bold ' + state.size + 'px ' + (state.alphabet === 'ar' ? arabicFont() : latinFont());
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = 'bold ' + state.size + 'px ' + fontFamily;
+  const b = glyphBounds(ctx, item.ch);
+  const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(state.size / 22));
   const cx = PAPER_WIDTH / 2;
-  const cy = y + (cellH - nameH) / 2 + 8;
-  if (state.style === 'fill') {
-    ctx.fillText(item.ch, cx, cy);
-  } else {
-    ctx.lineWidth = Math.max(4, Math.round(state.size / 28));
-    ctx.lineJoin = 'round';
-    ctx.strokeText(item.ch, cx, cy);
-  }
+  const glyphTop = y + 4 + stroke / 2;
+  const baseline = glyphTop + b.top;
+  paintGlyph(ctx, item.ch, cx, baseline);
   ctx.restore();
 
   if (state.showName) {
@@ -109,26 +125,38 @@ function drawLetter(ctx, item, y, cellH) {
     ctx.fillStyle = '#000';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '28px ' + (state.alphabet === 'ar' ? arabicFont() : latinFont());
-    ctx.fillText(item.name, PAPER_WIDTH / 2, y + cellH - 28);
+    ctx.font = '22px ' + fontFamily;
+    ctx.fillText(item.name, PAPER_WIDTH / 2, y + cellH - 16);
     ctx.restore();
   }
 }
 
+function cellHeightFor(ctx, item, fontFamily) {
+  ctx.font = 'bold ' + state.size + 'px ' + fontFamily;
+  const b = glyphBounds(ctx, item.ch);
+  const stroke = state.style === 'fill' ? 0 : Math.max(5, Math.round(state.size / 22));
+  return Math.ceil(b.h + stroke + (state.showName ? 36 : 10));
+}
+
 function render() {
   const items = currentSet();
-  const cellH = Math.round(state.size * 1.55) + (state.showName ? 56 : 24);
-  const gap = 16;
-  const height = Math.max(64, items.length * (cellH + gap) + 24);
+  const fontFamily = state.alphabet === 'ar' ? arabicFont() : latinFont();
   const canvas = $('preview');
+  const measure = canvas.getContext('2d');
+  const cells = items.map((item) => cellHeightFor(measure, item, fontFamily));
+  const gap = 6;
+  const topPad = 4;
+  const height = Math.max(48, topPad + cells.reduce((sum, h) => sum + h + gap, 0));
   canvas.width = PAPER_WIDTH;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, PAPER_WIDTH, height);
 
+  let y = topPad;
   items.forEach((item, i) => {
-    drawLetter(ctx, item, 12 + i * (cellH + gap), cellH);
+    drawLetter(ctx, item, y, cells[i], fontFamily);
+    y += cells[i] + gap;
   });
 
   const image = ctx.getImageData(0, 0, PAPER_WIDTH, height);
